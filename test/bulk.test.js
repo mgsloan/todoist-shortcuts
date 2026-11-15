@@ -23,6 +23,116 @@ const TASKS = [
   ['bulk-d', 'tomorrow'],
 ];
 
+describe('bulk reschedule of overdue tasks', {timeout: TIMEOUT}, () => {
+  let chrome = null;
+  let page = null;
+  let fixture = null;
+
+  before(async () => {
+    const user = await api.getUser();
+    chrome = await browser.launch();
+    const first = await browser.openApp(chrome);
+    await browser.assertSameAccountAs(first, user);
+    await first.close();
+    await fixtures.destroyStale();
+    fixture = await fixtures.create('bulk-overdue',
+        Array.from({length: 18}, (_, i) => ({
+          content: 'overdue-' + i, due_string: 'yesterday',
+        })));
+    page = await browser.openApp(chrome, 'today');
+    await page.bringToFront();
+    await browser.waitForTasks(page);
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll('.task_content')].some(
+          (el) => el.textContent === 'overdue-0'), {timeout: 30000});
+  });
+
+  after(async () => {
+    if (page) await page.close();
+    await fixtures.destroy(fixture);
+    if (chrome) await chrome.close();
+  });
+
+  it('advances only once when an overdue task leaves the list', async () => {
+    await page.emulateCPUThrottling(6);
+    await browser.putCursorOn(page, 'overdue-0');
+    await pressBinding(page, '* t');
+    await page.waitForSelector('.scheduler', {timeout: 15000});
+    const keys = ['c', '1', 'w', 'm', 'n', 'r'];
+    for (let i = 0; i < keys.length; i++) {
+      await pressBinding(page, keys[i]);
+      await browser.waitForCursorOn(page, 'overdue-' + (i + 1));
+      await page.waitForSelector('.scheduler', {timeout: 15000});
+      // Let any close/open loop finish, rather than accepting the instant
+      // when the cursor first passes through the next task.
+      await sleep(3000);
+      assert.equal(await browser.cursorContent(page), 'overdue-' + (i + 1),
+          keys[i] + ' should advance exactly once');
+      assert.equal(await page.$$eval('.scheduler', (els) => els.length), 1);
+      await api.waitFor('the overdue task to be rescheduled', async () =>
+        (await api.getTask(fixture.id('overdue-' + i))).due?.date !==
+          fixture.tasks['overdue-' + i].due.date);
+      assert.equal(
+          (await api.getTask(fixture.id('overdue-' + (i + 1)))).due.date,
+          fixture.tasks['overdue-' + (i + 1)].due.date,
+          'the next task should keep its original date');
+    }
+    await pressBinding(page, 'escape');
+  });
+
+  it('waits for delayed dialog dismissal', async () => {
+    await browser.putCursorOn(page, 'overdue-8');
+    await pressBinding(page, '* t');
+    await page.waitForSelector('.scheduler', {timeout: 15000});
+    await page.evaluate(() => {
+      const replayed = new WeakSet();
+      window.tsTestDelayedDismissals = 0;
+      window.tsTestDelayDismissal = (event) => {
+        const backdrop = event.target.closest(
+            '.popper__overlay, [data-popover-backdrop]');
+        if (!backdrop || replayed.has(event)) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        window.tsTestDelayedDismissals++;
+        // Render while the outgoing dialog is still present, as happens
+        // when the task list updates before Todoist finishes closing it.
+        const marker = document.createComment('delayed dismissal');
+        document.body.appendChild(marker);
+        marker.remove();
+        setTimeout(() => {
+          const next = new event.constructor(event.type, {
+            bubbles: true, cancelable: true, view: window,
+          });
+          replayed.add(next);
+          backdrop.dispatchEvent(next);
+        }, 120);
+      };
+      for (const type of ['pointerdown', 'mousedown', 'click']) {
+        document.addEventListener(type, window.tsTestDelayDismissal, true);
+      }
+    });
+    try {
+      await pressBinding(page, 'j');
+      await browser.waitForCursorOn(page, 'overdue-9');
+      await page.waitForSelector('.scheduler', {timeout: 15000});
+      await sleep(3000);
+      assert.equal(await browser.cursorContent(page), 'overdue-9');
+      assert.equal(await page.$$eval('.scheduler', (els) => els.length), 1);
+      assert.ok(await page.evaluate(() => window.tsTestDelayedDismissals > 0),
+          'the test should delay at least one dialog dismissal');
+    } finally {
+      await page.evaluate(() => {
+        for (const type of ['pointerdown', 'mousedown', 'click']) {
+          document.removeEventListener(type, window.tsTestDelayDismissal, true);
+        }
+        delete window.tsTestDelayDismissal;
+        delete window.tsTestDelayedDismissals;
+      });
+      await pressBinding(page, 'escape');
+    }
+  });
+});
+
 describe('bulk reschedule on a sorted list', {timeout: TIMEOUT}, () => {
   let chrome = null;
   let page = null;

@@ -1,5 +1,8 @@
 # todoist-shortcuts changelog
 
+* Fixes bulk reschedule (`* t`) skipping multiple tasks after scheduling an
+  overdue task in Today.
+
 ## Version 212
 
 * Fixes expanding and collapsing all sub-tasks (`* l` / `* h` and their
