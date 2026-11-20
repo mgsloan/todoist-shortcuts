@@ -1204,11 +1204,13 @@
 
   async function openMoreActionsMenu() {
     withUnique(document, 'header[aria-label^="Header:"]', all, (header) => {
-      // The one button in the header which opens a menu, rather than the
-      // three circles in its icon which this used to count.  Its label is
-      // translated, and the "Display" button beside it opens a dialog rather
-      // than a menu, so it doesn't match.
-      const button = getUnique(header, 'button[aria-haspopup=menu]');
+      // The actions group contains both the menu and the "Display" dialog
+      // button. The project icon also opens a menu, but lives with the title
+      // rather than these actions. Use that grouping to avoid translated
+      // labels and the project's customizable icon.
+      const button = getUnique(header, 'button[aria-haspopup=menu]',
+          (candidate) => Boolean(getFirst(
+              candidate.parentElement, 'button[aria-haspopup=dialog]')));
       if (!button) {
         // "Today" and "Upcoming" have no such menu.
         warn('This view has no "more actions" menu.');

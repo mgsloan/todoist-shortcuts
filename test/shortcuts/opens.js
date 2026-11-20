@@ -86,7 +86,9 @@ module.exports = [
     keymap: 'default',
     keys: ['w'],
     what: 'opens the view\'s more actions menu',
-    check: opens('[role="menu"], .reactist_menulist'),
+    setUp: async (t) => await t.page.waitForSelector(
+        'header button[aria-label="Choose icon and color"]'),
+    check: opensSomethingSaying(/add section/),
   },
   {
     keymap: 'default',

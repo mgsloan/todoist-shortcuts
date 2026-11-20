@@ -5,6 +5,10 @@ const assert = require('node:assert');
 const MENU = '[role="menu"], .reactist_menulist';
 
 const openMenu = async (t) => {
+  // The icon picker is a second menu trigger in the project header. Wait for
+  // it so these tests also catch confusing it with the project actions menu.
+  await t.page.waitForSelector(
+      'header button[aria-label="Choose icon and color"]');
   await t.press('w');
   await t.page.waitForSelector(MENU, {timeout: 15000});
   await t.sleep(500);

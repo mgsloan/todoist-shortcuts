@@ -60,9 +60,17 @@ describe('adding tasks', {timeout: TIMEOUT}, () => {
     await page.keyboard.type(content);
     await new Promise((resolve) => setTimeout(resolve, 300));
     await page.keyboard.press('Enter');
-    await new Promise((resolve) => setTimeout(resolve, 2000));
+    // Saving and resetting the editor can take longer on CI. Don't cancel it
+    // until the task is in the list and the next, empty editor is ready.
+    await page.waitForFunction((wanted) => {
+      const saved = [...document.querySelectorAll(
+          '.task_list_item .task_content')].some(
+          (task) => task.textContent === wanted);
+      const editor = document.querySelector('li.manager .ProseMirror-focused');
+      return saved && editor && editor.textContent === '';
+    }, {timeout: 30000}, content);
     await page.keyboard.press('Escape');
-    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await page.waitForSelector('li.manager', {hidden: true, timeout: 30000});
   };
 
   const contents = () => page.$$eval(
@@ -104,6 +112,7 @@ describe('adding tasks', {timeout: TIMEOUT}, () => {
     await browser.putCursorOn(page, 'alpha');
     await browser.press(page, 'a');
     await typeTask('added');
+    await browser.waitForCursorOn(page, 'added');
     assert.equal(await browser.cursorContent(page), 'added');
   });
 });

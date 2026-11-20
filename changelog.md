@@ -1,5 +1,7 @@
 # todoist-shortcuts changelog
 
+* Fixes opening the project's more actions menu with `w`.
+
 * Fixes bulk reschedule (`* t`) skipping multiple tasks after scheduling an
   overdue task in Today.
 
