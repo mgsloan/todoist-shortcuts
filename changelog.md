@@ -1,5 +1,7 @@
 # todoist-shortcuts changelog
 
+## Version 213
+
 * Fixes opening the project's more actions menu with `w`.
 
 * Fixes bulk reschedule (`* t`) skipping multiple tasks after scheduling an
