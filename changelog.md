@@ -1,5 +1,13 @@
 # todoist-shortcuts changelog
 
+## Version 214
+
+* Fixes switching layouts with `shift+v` after Todoist changed the Display
+  menu, including cycling through Table when available.
+
+* Updates compatibility tests for the comment editor and tasks loaded while
+  scrolling.
+
 ## Version 213
 
 * Fixes opening the project's more actions menu with `w`.
