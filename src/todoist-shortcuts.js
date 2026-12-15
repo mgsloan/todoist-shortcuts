@@ -1144,17 +1144,16 @@
     clickAll(document, '.ts-modal-close');
   }
 
-  // The ids Todoist gives the layout radio buttons in the view options menu.
+  // The values Todoist gives the layout radio buttons in the view options menu.
   // In the order Todoist's own shift+v shortcut cycles through them.
-  const LAYOUTS = ['LIST', 'BOARD', 'CALENDAR'];
+  const LAYOUTS = ['LIST', 'BOARD', 'CALENDAR', 'TABLE'];
 
   // Switches to the next layout, like Todoist's own shift+v. Since
   // todoist-shortcuts takes over Todoist's key handling, its shortcut never
   // runs, so the view options menu is used instead.
   //
-  // Note that the calendar layout is only offered to Todoist Pro and Business
-  // customers, and that not every view has every layout, so this cycles
-  // through whichever ones are on offer.
+  // Some layouts require a paid plan, and not every view has every layout,
+  // so this cycles through whichever ones are on offer.
   async function nextLayout() {
     if (!isViewOptionsOpen()) {
       clickViewOptions();
@@ -1166,13 +1165,13 @@
       const layouts = LAYOUTS
           .map((layout) => getUnique(document, layoutQuery(layout)))
           .filter((radio) =>
-            radio && !radio.disabled && isLayoutOffered(radio));
+            radio && !radio.disabled && isLayoutOffered(layoutControl(radio)));
       if (layouts.length < 2) {
         info('Not switching layout, as this view offers no other layout.');
         return;
       }
       const current = layouts.findIndex((radio) => radio.checked);
-      click(layouts[(current + 1) % layouts.length]);
+      click(layoutControl(layouts[(current + 1) % layouts.length]));
     } finally {
       // The menu stays up after picking a layout, and would otherwise be
       // toggled shut by the next press rather than switching layout again.
@@ -1187,7 +1186,16 @@
   // and the offer then swallows further keypresses, so they are skipped.
   function isLayoutOffered(radio) {
     const label = findParent(radio, (el) => el.tagName === 'LABEL');
-    return !label || !getFirst(label, '[data-icon-name="upgrade-icon"]');
+    return radio.getAttribute('aria-disabled') !== 'true' &&
+      !getFirst(label || radio, '[data-icon-name="upgrade-icon"]');
+  }
+
+  // Newer menus use a hidden input for state and an adjacent custom radio
+  // for interaction. Clicking the hidden input does not switch the layout.
+  function layoutControl(radio) {
+    const previous = radio.previousElementSibling;
+    return previous && previous.getAttribute('role') === 'radio' ?
+      previous : radio;
   }
 
   function isViewOptionsOpen() {
@@ -1199,7 +1207,8 @@
   }
 
   function layoutQuery(layout) {
-    return 'input[type="radio"][id="' + layout + '"]';
+    return 'input[type="radio"]:is([value="' + layout + '"], ' +
+      '[id="' + layout + '"])';
   }
 
   async function openMoreActionsMenu() {

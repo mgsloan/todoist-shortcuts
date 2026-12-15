@@ -11,7 +11,7 @@ const fixtures = require('./lib/fixtures');
 
 const TIMEOUT = 180000;
 
-const LAYOUTS = ['list', 'board', 'calendar'];
+const LAYOUTS = ['list', 'board', 'calendar', 'table'];
 
 describe('switching layout', {timeout: TIMEOUT}, () => {
   let chrome = null;
@@ -70,8 +70,7 @@ describe('switching layout', {timeout: TIMEOUT}, () => {
   it('cycles through the layouts and back to where it started', async () => {
     await open('cycle');
     assert.equal(await layout(), 'list');
-    // How many layouts there are depends on the account's plan - the calendar
-    // layout is only offered to Todoist Pro and Business customers - so this
+    // How many layouts there are depends on the account's plan, so this
     // presses until it comes back around rather than expecting a fixed
     // sequence.
     const visited = [];
@@ -97,7 +96,9 @@ describe('switching layout', {timeout: TIMEOUT}, () => {
     // The menu is closed after the layout has switched, so this waits rather
     // than checking the instant the layout changes.
     await page.waitForFunction(
-        () => !document.querySelector('input[type="radio"][id="LIST"]'),
+        () => !document.querySelector(
+            '[role="radiogroup"][aria-label="Layout"], ' +
+            'input[type="radio"][id="LIST"]'),
         {timeout: 15000});
   });
 });
