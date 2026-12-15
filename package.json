@@ -13,7 +13,8 @@
     "eslint-config-google": "^0.14.0",
     "grunt": "^1.6.1",
     "grunt-webstore-upload": "^0.9.24",
-    "puppeteer-core": "^25.4.0"
+    "puppeteer-core": "^25.4.0",
+    "web-ext": "10.8.0"
   },
   "dependencies": {
     "addons-linter": "^7.8.0"

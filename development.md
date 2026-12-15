@@ -47,19 +47,53 @@ This is probably only useful to me for uploading the extension, but I figured
 I'd document it anyway incase someone wondered what's up with the
 `Gruntfile.js`.  It is used to automate extension upload.
 
-Install grunt and https://github.com/c301/grunt-webstore-upload via
+Install the upload tools via
 
 ```
-npm install grunt grunt-webstore-upload addons-linter
+npm install
 ```
 
-Then, populate `etc/secrets.json` with a json object with `chrome_client_id` and
-`chrome_client_secret` fields. Finally, you can run `./make-and-upload.sh` to
-make the zip and upload it!
+Run `./make-and-upload.sh` to lint and package the extension, then upload to
+Chrome and Firefox. It calls `etc/make-zip.sh`, `etc/upload-chrome.sh`, and
+`etc/upload-firefox.sh` in order, stopping if any step fails.
 
+For Chrome, populate `etc/secrets.json` with a JSON object with
+`chrome_client_id`, `chrome_client_secret`, and `refresh_token` fields.
+`etc/upload-chrome.sh` uploads and publishes `todoist-shortcuts.zip`.
 
-Firefox is not yet automated, for now I just visit
-https://addons.mozilla.org/en-US/developers/addon/todoist-shortcuts/edit
+For Firefox, generate a JWT issuer (API key) and JWT secret from
+https://addons.mozilla.org/en-US/developers/addon/api/key/ while signed into
+the account that owns the existing listing. Add them to the same ignored
+`etc/secrets.json` file as `firefox_api_key` and `firefox_api_secret`:
+
+```json
+{
+  "firefox_api_key": "your JWT issuer",
+  "firefox_api_secret": "your JWT secret"
+}
+```
+
+Keep any existing Chrome fields when adding these keys. Alternatively, supply
+`WEB_EXT_API_KEY` and `WEB_EXT_API_SECRET` as environment variables; these take
+precedence over the corresponding file fields. Never commit credentials.
+
+`etc/upload-firefox.sh` submits `src/` as an update to the public AMO listing. `web-ext`
+packages the source itself and uses the extension ID and version in
+`src/manifest.json`. Bump the version before submitting another release.
+The matching `## Version <version>` section of `changelog.md` is submitted as
+English release notes. The Firefox upload stops before uploading if that
+entry is missing or empty. The submitted metadata is saved to
+`etc/web-ext-artifacts/amo-metadata.json`.
+The command finishes after submission without waiting for Mozilla's approval;
+review, signing, and publication can happen later. Generated packages go into
+the ignored `etc/web-ext-artifacts/` directory.
+
+To upload to only one browser, run `./etc/make-zip.sh` followed by
+`./etc/upload-chrome.sh` or `./etc/upload-firefox.sh`.
+
+See the [web-ext sign documentation](https://extensionworkshop.com/documentation/develop/web-ext-command-reference/#web-ext-sign).
+Check submission status at
+https://addons.mozilla.org/en-US/developers/addon/todoist-shortcuts/versions
 
 # Testing both Todoist interfaces
 

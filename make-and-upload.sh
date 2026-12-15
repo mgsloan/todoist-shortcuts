@@ -1,4 +1,7 @@
-#!/bin/bash -ex
+#!/bin/bash
+set -euo pipefail
+cd -- "$(dirname -- "$0")"
 
-./make-zip.sh
-./node_modules/grunt/bin/grunt webstore_upload
+./etc/make-zip.sh
+./etc/upload-chrome.sh
+./etc/upload-firefox.sh

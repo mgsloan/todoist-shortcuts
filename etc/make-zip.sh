@@ -1,5 +1,7 @@
 #!/bin/sh -ex
 
+cd -- "$(dirname -- "$0")/.."
+
 # Ensure that eslint passes.
 ./eslint.sh
 # Ensure that addons-linter passes.

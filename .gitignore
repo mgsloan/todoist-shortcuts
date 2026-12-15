@@ -4,6 +4,9 @@ node_modules
 .dir-locals.el
 .git/
 /todoist-shortcuts.zip
+/web-ext-artifacts/
+/etc/web-ext-artifacts/
+/src/.amo-upload-uuid
 /etc/secrets.json
 /etc/notes.md
 /etc/monitor.js
