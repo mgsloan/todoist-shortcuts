@@ -155,14 +155,18 @@ async function waitForTasks(page) {
 // todoist-shortcuts marks the cursor by generating CSS which draws a bar down
 // the left of the task with the cursor's id in a ::before, rather than by
 // adding a class, so this looks for that bar.  It is found by its colour, which
-// is the one thing about it that is the extension's own.  Returns the text of
-// the task at the cursor, or null.
+// is the one thing about it that is the extension's own.
 const CURSOR_COLOUR = 'rgb(64, 115, 214)';
-const CURSOR_CONTENT_JS = `(() => {
+const CURSOR_TASK_JS = `(() => {
   const tasks = [...document.querySelectorAll('.task_list_item')];
-  const cursor = tasks.find(
+  return tasks.find(
       (task) => getComputedStyle(task, '::before').backgroundColor ===
           '${CURSOR_COLOUR}');
+})`;
+
+// Returns the text of the task at the cursor, or null.
+const CURSOR_CONTENT_JS = `(() => {
+  const cursor = ${CURSOR_TASK_JS}();
   const content = cursor && cursor.querySelector('.task_content');
   return content ? content.textContent : null;
 })`;
@@ -205,10 +209,16 @@ async function putCursorOn(page, content) {
   while (Date.now() < deadline) {
     await waitForTasks(page);
     await press(page, '^');
-    const count = await page.$$eval('.task_list_item', (els) => els.length);
-    for (let i = 0; i <= count; i++) {
+    // Todoist only renders part of a long list. Keep walking as scrolling
+    // brings more tasks into the DOM, rather than counting the initial rows.
+    while (Date.now() < deadline) {
       if (await cursorContent(page) === content) return;
+      const before = await page.evaluate(
+          CURSOR_TASK_JS + '()?.getAttribute("data-item-id")');
       await press(page, 'j');
+      const after = await page.evaluate(
+          CURSOR_TASK_JS + '()?.getAttribute("data-item-id")');
+      if (after === before) break;
     }
     // Todoist sometimes reloads the page while the first fixture is being
     // opened. Wait for the list and cursor to return, then search again.
