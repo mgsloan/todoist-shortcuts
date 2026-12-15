@@ -43,7 +43,13 @@ module.exports = [
     keys: ['c'],
     what: 'opens the comments for the task at the cursor',
     setUp: onAlpha,
-    check: opensSomethingSaying(/comment/),
+    // The empty comment editor has an accessible label, but no text content.
+    check: async (t) => await t.page.waitForFunction(() => {
+      const active = document.activeElement;
+      return Boolean(active && active.matches(
+          '[role="textbox"][aria-label="Comment"][contenteditable="true"]') &&
+          active.closest('[data-testid="task-details-modal"]'));
+    }, {timeout: 15000}),
   },
   {
     keymap: 'default',
