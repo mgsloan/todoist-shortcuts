@@ -6,15 +6,29 @@ const cursorIs = async (t, expected) => assert.equal(
     await t.browser.cursorContent(t.page), expected,
     t.key + ' should have put the cursor on ' + expected);
 
-// alpha with two sub-tasks, so that collapsing and expanding have an effect.
+// alpha with one sub-task, so that collapsing and expanding have an effect.
 const NESTED = [
   {content: 'alpha'},
   {content: 'beta'},
   {content: 'gamma'},
 ];
 
-const subTaskCount = (t) => t.page.$$eval(
-    '.task_list_item', (tasks) => tasks.length);
+// Todoist can update the parent's arrow and the child row separately.
+// Wait for both before sending the next key.
+async function waitForSubTask(t, expanded) {
+  await t.page.waitForFunction((shown) => {
+    const tasks = [...document.querySelectorAll('.task_list_item')];
+    const find = (name) => tasks.find((task) =>
+      task.querySelector('.task_content')?.textContent.trim() === name);
+    return !!find('alpha')?.querySelector(shown ? '.down' : '.right') &&
+        !!find('alpha-child') === shown;
+  }, {timeout: 15000}, expanded);
+}
+
+async function setUpSubTask(t) {
+  await waitForSubTask(t, true);
+  await t.browser.putCursorOn(t.page, 'alpha');
+}
 
 module.exports = [
   {
@@ -51,11 +65,8 @@ module.exports = [
     what: 'collapses the sub-tasks at the cursor',
     tasks: NESTED,
     seed: seedSubTask,
-    setUp: async (t) => await t.browser.putCursorOn(t.page, 'alpha'),
-    check: async (t) => {
-      // The child is hidden while its parent is collapsed.
-      assert.equal(await subTaskCount(t), 3, 'expected the child to be hidden');
-    },
+    setUp: setUpSubTask,
+    check: async (t) => await waitForSubTask(t, false),
   },
   {
     keymap: 'default',
@@ -64,13 +75,11 @@ module.exports = [
     tasks: NESTED,
     seed: seedSubTask,
     setUp: async (t) => {
-      await t.browser.putCursorOn(t.page, 'alpha');
+      await setUpSubTask(t);
       await t.press('h');
-      await t.sleep(500);
+      await waitForSubTask(t, false);
     },
-    check: async (t) => {
-      assert.equal(await subTaskCount(t), 4, 'expected the child to be shown');
-    },
+    check: async (t) => await waitForSubTask(t, true),
   },
   {
     keymap: 'default',
