@@ -50,7 +50,7 @@ module.exports = [
   {
     keymap: 'default',
     keys: ['* o'],
-    what: 'selects the overdue tasks',
+    what: 'selects the overdue tasks in a project',
     tasks: [
       {content: 'overdue', due_string: 'yesterday'},
       {content: 'beta'},
@@ -58,6 +58,24 @@ module.exports = [
     ],
     setUp: async (t) => await t.browser.putCursorOn(t.page, 'beta'),
     check: async (t) => await selectedIs(t, ['overdue']),
+  },
+  {
+    keymap: 'default',
+    keys: ['* o'],
+    what: 'selects overdue tasks in Today while skipping today\'s timed task',
+    where: 'today',
+    tasks: [
+      {content: 'overdue', due_string: 'yesterday'},
+      {content: 'due today', due_string: 'today at 00:00'},
+    ],
+    setUp: async (t) => await t.browser.putCursorOn(t.page, 'due today'),
+    check: async (t) => {
+      // Today also contains tasks from outside the fixture project.
+      const selected = await t.browser.selectedContents(t.page);
+      assert.deepEqual(
+          selected.filter((content) => Object.hasOwn(t.fixture.tasks, content)),
+          ['overdue']);
+    },
   },
   {
     keymap: 'default',

@@ -994,8 +994,14 @@
   // Selects all overdue tasks.
   async function selectAllOverdue() {
     const selections = {};
+    const isToday = document.location.pathname === '/app/today';
     for (const task of getTasks()) {
-      if (getUnique(task, '.date_overdue')) {
+      // A task with a past due time today can also have the overdue class.
+      const section = isToday && getSection(task);
+      const overdue = isToday ?
+        section && section.matches('.section_overdue, [aria-label="Overdue"]') :
+        getUnique(task, '.date_overdue');
+      if (overdue) {
         selections[getTaskKey(task)] = true;
       }
     }

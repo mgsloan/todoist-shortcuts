@@ -1,5 +1,10 @@
 # todoist-shortcuts changelog
 
+## Unreleased
+
+* Fixes `* o` selecting tasks whose due time passed earlier today. In Today,
+  the shortcut selects tasks in the Overdue section.
+
 ## Version 214
 
 * Fixes switching layouts with `shift+v` after Todoist changed the Display
