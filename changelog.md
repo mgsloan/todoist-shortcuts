@@ -1,6 +1,6 @@
 # todoist-shortcuts changelog
 
-## Unreleased
+## Version 215
 
 * Fixes `* o` selecting tasks whose due time passed earlier today. In Today,
   the shortcut selects tasks in the Overdue section.
