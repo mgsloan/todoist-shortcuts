@@ -1,5 +1,10 @@
 # todoist-shortcuts changelog
 
+## Unreleased
+
+* Fixes the project picker (`v` and `* v`) and reminders (`shift+r`) failing
+  to open in short windows.
+
 ## Version 215
 
 * Fixes `* o` selecting tasks whose due time passed earlier today. In Today,

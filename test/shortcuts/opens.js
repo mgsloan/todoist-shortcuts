@@ -68,9 +68,15 @@ module.exports = [
   {
     keymap: 'default',
     keys: ['v'],
-    what: 'opens the move to project picker',
-    setUp: onAlpha,
-    check: opensSomethingSaying(/move to|project/),
+    what: 'focuses the move to project picker in a short window',
+    setUp: async (t) => {
+      // The task menu has to scroll to show "Move to…" at this height.
+      await t.page.setViewport({width: 800, height: 480});
+      await onAlpha(t);
+    },
+    check: async (t) => await t.page.waitForSelector(
+        'input[role=combobox][aria-controls^="dropdown-select-"]:focus',
+        {visible: true, timeout: 15000}),
   },
   {
     keymap: 'default',

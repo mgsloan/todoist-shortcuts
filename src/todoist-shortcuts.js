@@ -2985,6 +2985,9 @@
       // supposed to open never appears.  Reminders and move-to-project were
       // failing this way about two times in three.
       await sleep(MENU_SETTLE_DELAY);
+      // In short windows the menu scrolls. Todoist hides the project picker
+      // if its "Move to…" item is outside the visible part of the menu.
+      element.scrollIntoView({block: 'nearest', behavior: 'instant'});
       click(element);
     });
   }
