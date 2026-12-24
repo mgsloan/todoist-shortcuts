@@ -1565,11 +1565,11 @@
   }
 
   async function focusSearch() {
-    // Search is the one entry in the sidebar's top menu which is a button
-    // rather than a link, the rest being views to navigate to.  Its label is
-    // translated, so matching that only worked in english.
-    const search = getUnique(document, '#top-menu button') ||
-          getUnique(document, 'nav *[aria-label=Search]');
+    // Newer sidebars put Search outside the top menu and add a More button
+    // inside it. Older sidebars have Search as their only top-menu button.
+    const search = getUnique(document, 'nav *[aria-label=Search]') ||
+          getUnique(
+              document, '#top-menu button:not([data-sidebar-row-primary])');
     if (!search) {
       warn('Couldn\'t find the search button.');
       return;
@@ -1702,7 +1702,7 @@
     }
     // Todoist has dropped the dedicated button, and folded the command menu
     // into search.
-    clickUnique(document, 'nav *[aria-label=Search]');
+    await focusSearch();
   }
 
   const TASK_VIEW_SELECTOR = 'div[data-testid="task-details-modal"]';
@@ -5930,11 +5930,11 @@
   let sawEscapeDown = false;
 
   // The buttons of the modal Todoist puts up to confirm deleting a task, or
-  // discarding one being added.  The modal has no class or testid of its own
-  // - its class names are generated - so it is told from Todoist's other
-  // dialogs by having both of these buttons in it.
+  // discarding one being added. Both buttons distinguish the confirmation
+  // from other dialogs. Newer confirmations use the alertdialog role.
   function getConfirmationButtons() {
-    const dialogs = selectAll(document, '[role="dialog"]');
+    const dialogs =
+          selectAll(document, '[role="dialog"], [role="alertdialog"]');
     for (let i = 0; i < dialogs.length; i++) {
       let cancel = null;
       let accept = null;

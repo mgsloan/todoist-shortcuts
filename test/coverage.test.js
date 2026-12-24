@@ -11,17 +11,22 @@ const {COVERED_ELSEWHERE, EXCLUDED, TABLES} = require('./shortcuts');
 
 // Every binding id which some table claims to test.
 function testedBindings() {
-  const tested = new Map();
+  const tested = new Set();
+  const cases = new Map();
   for (const [name, table] of Object.entries(TABLES)) {
     for (const entry of table) {
       for (const key of entry.keys) {
         const id = bindingId(entry.keymap, key);
-        if (tested.has(id)) {
+        // The same binding can behave differently in different views.
+        const view = entry.where ?? 'fixture project';
+        const testCase = JSON.stringify([id, view]);
+        if (cases.has(testCase)) {
           throw new Error(
-              id + ' is in both the ' + tested.get(id) + ' and ' + name +
-              ' tables');
+              id + ' is tested in ' + view + ' by both the ' +
+              cases.get(testCase) + ' and ' + name + ' tables');
         }
-        tested.set(id, name);
+        cases.set(testCase, name);
+        tested.add(id);
       }
     }
   }
@@ -46,7 +51,7 @@ describe('shortcut coverage', () => {
   it('has no tests for bindings which no longer exist', () => {
     const ids = new Set(
         bindings.map((binding) => bindingId(binding.keymap, binding.key)));
-    const stale = [...tested.keys(), ...Object.keys(EXCLUDED),
+    const stale = [...tested, ...Object.keys(EXCLUDED),
       ...Object.keys(COVERED_ELSEWHERE)]
         .filter((id) => !ids.has(id));
     assert.deepEqual(

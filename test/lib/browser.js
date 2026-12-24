@@ -152,6 +152,16 @@ async function waitForTasks(page) {
       CURSOR_CONTENT_JS + '() !== null', {timeout: 30000});
 }
 
+async function waitForDeleteConfirmation(page) {
+  await page.waitForFunction(() => [...document.querySelectorAll(
+      '[role="dialog"], [role="alertdialog"]')].some((dialog) => {
+    const labels = [...dialog.querySelectorAll('button')]
+        .map((button) => button.textContent.trim());
+    return dialog.checkVisibility() &&
+        labels.includes('Cancel') && labels.includes('Delete');
+  }), {timeout: 15000});
+}
+
 // todoist-shortcuts marks the cursor by generating CSS which draws a bar down
 // the left of the task with the cursor's id in a ::before, rather than by
 // adding a class, so this looks for that bar.  It is found by its colour, which
@@ -274,6 +284,7 @@ module.exports = {
   pressShift,
   putCursorOn,
   waitForCursorOn,
+  waitForDeleteConfirmation,
   waitForExtension,
   waitForTasks,
 };

@@ -385,14 +385,6 @@ describe('completing and deleting in the bulk modes', {
       (popper) => popper.querySelector(
           'input[role=combobox][aria-controls^="dropdown-select-"]'));
 
-  // Todoist asks before deleting; the confirmation takes enter or escape.
-  async function waitForConfirmation() {
-    await page.waitForFunction(
-        () => [...document.querySelectorAll('[role="dialog"]')].some(
-            (dialog) => /delete/i.test(dialog.textContent || '')),
-        {timeout: 15000});
-  }
-
   before(async () => {
     const user = await api.getUser();
     chrome = await browser.launch();
@@ -425,14 +417,14 @@ describe('completing and deleting in the bulk modes', {
     // Cancelling the confirmation leaves the walk where it was, rather than
     // moving it past a task which is still there.
     await pressBinding(page, 'e');
-    await waitForConfirmation();
+    await browser.waitForDeleteConfirmation(page);
     await pressBinding(page, 'escape');
     assert.equal(
         await walkIsOn(SCHEDULER), 'bd-b',
         'cancelling a delete should leave the walk on the task');
 
     await pressBinding(page, 'e');
-    await waitForConfirmation();
+    await browser.waitForDeleteConfirmation(page);
     await pressBinding(page, 'enter');
     assert.equal(await walkIsOn(SCHEDULER), 'bd-c', 'e should move on a task');
 
@@ -469,7 +461,7 @@ describe('completing and deleting in the bulk modes', {
     assert.notEqual(deleted, completed, 'alt+d should move on a task');
 
     await pressBinding(page, 'alt+e');
-    await waitForConfirmation();
+    await browser.waitForDeleteConfirmation(page);
     await pressBinding(page, 'enter');
     assert.notEqual(
         await walkIsOn(PROJECT_PICKER), deleted,

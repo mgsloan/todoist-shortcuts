@@ -158,10 +158,7 @@ module.exports = [
     keys: ['e', '#'],
     what: 'asks to delete the task',
     setUp: onAlpha,
-    check: async (t) => await t.page.waitForFunction(
-        () => [...document.querySelectorAll('[role="dialog"]')].some(
-            (dialog) => /delete/i.test(dialog.textContent || '')),
-        {timeout: 15000}),
+    check: async (t) => await t.browser.waitForDeleteConfirmation(t.page),
   },
   {
     keymap: 'task_view',

@@ -133,12 +133,8 @@ module.exports = [
     keymap: 'default',
     keys: ['f', '/'],
     what: 'focuses the search input',
-    check: async (t) => await t.page.waitForFunction(() => {
-      const active = document.activeElement;
-      return active && (active.tagName === 'INPUT' ||
-          active.getAttribute('role') === 'combobox' ||
-          active.isContentEditable);
-    }, {timeout: 15000}),
+    check: async (t) => await t.page.waitForSelector(
+        'input[aria-label^="Search"]:focus', {visible: true, timeout: 15000}),
   },
   {
     keymap: 'default',

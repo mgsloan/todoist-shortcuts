@@ -30,10 +30,7 @@ module.exports = [
     setUp: onAlpha,
     // Todoist asks for confirmation, so the shortcut having worked means the
     // confirmation is up rather than the task being gone.
-    check: async (t) => await t.page.waitForFunction(
-        () => [...document.querySelectorAll('[role="dialog"]')].some(
-            (dialog) => /delete/i.test(dialog.textContent || '')),
-        {timeout: 15000}),
+    check: async (t) => await t.browser.waitForDeleteConfirmation(t.page),
   },
   {
     keymap: 'default',

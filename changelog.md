@@ -1,5 +1,11 @@
 # todoist-shortcuts changelog
 
+## Unreleased
+
+* Fixes answering Todoist's delete confirmation with `enter` or `escape`
+  when deleting with `e`, `#`, or `alt+e` in bulk move.
+* Fixes opening search with `f` or `/` on Todoist's updated sidebar.
+
 ## Version 216
 
 * Fixes the project picker (`v` and `* v`) and reminders (`shift+r`) failing
