@@ -1,6 +1,6 @@
 # todoist-shortcuts changelog
 
-## Unreleased
+## Version 216
 
 * Fixes the project picker (`v` and `* v`) and reminders (`shift+r`) failing
   to open in short windows.
